@@ -2,46 +2,42 @@
 
 ## Context
 
-CountPrevalence is meant to be used in studies where prevalence of one or more events need to be computed across years, or months, possibly across strata of categorical variables such as age band and/or sex. 
+CountPrevalence is meant to be used in studies where point and/or period prevalence of one or more events need to be computed in multiple points or spans of times (years, or months, ...), possibly across strata of categorical variables such as age band and/or sex. 
 
 ## Purpose
-CountPrevalence takes as input a dataset where disjoint observation windows per person are recorded with time-dependent variables. At the time when this function is called, all the persons meeting exclusion criteria (eg persons having had the event during look-back period) must have been already discarded, but the person time of persons in the study can be included interely. The function splits the person time of each person, discards person time that is outside of the study period, and labels the remaining period with calendar years (or months or days) according to (possibly time-dependent) categorical variables; moreover, it computes person time per each of the events of interest, by applying censoring after the first occurrence of the event, and indicates whether an event is observed.
-Note that
--	Events occurred _before_ the start of the study, or _before the person enters the study_, will indicate that that person should not contribute to person time at risk for that event, but they will not be counted as ‘events’
--	In particular if an event is _after_ the start of the study but _before_ the person enters the study, this event will not be counted as an observed event (because it happens before before the person enters the study) but it will be used to set to 0 the time that this subject contributes to the persp-time at risk for that event
-
+CountPrevalence takes as input a dataset where a cohort of persons (or other units of observations, UoO) is recorded with covariates. Covariates my be time-dependent, and in this case multiple records per UoO are included, each with disjoint observation windows. The function associates to each point or period of time in study the number of UoOs observed (denominator) and the number of prevalent UoOs (numerator), possibly across the strata of the covariates.
 ## Input
 
 - Structure of input data: 
-  - a “time” dataset with
-    - a person identifier
+  - a “cohort” dataset with
+    - a UoO identifier
     - start and end date of validity of the information of each record
-    - birth date of the person(optional); if multiple record for the same person are available, this date should be the same
+    - birth date of the person (optional); if multiple record for the same person are available, this date should be the same
     - a list of (possibly time-dependent) variables (optional)
   - an “events” dataset with
-    - the person identifier
+    - the UoO identifier
     - a variable date
     - a variable containing name of the event
-<i>Note that in the “time” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs ti be recorded in a separate record</i>
+<i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs ti be recorded in a separate record</i>
 
 - Main parameters
   - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
-  - **Dataset (str)**: name of the data.table dataset containing times: it must be in memory
-  - **Person_id (str)**: name of the variable containing the identifier of the person in both datasets
-  - **Start_study_time (str)**: date when the study starts, indicated as a string in format YYYYMMDD; if increment is ‘yearly’ this must be a January 1st, if  increment is ‘monthly’ this must be a 1st of the month,  if increment is ‘week’ and this is not a Monday, then the first week is lasting less than 7 days and the corresponding value in the output is marked with an asterisk
-  - **End_study_time (str)**: date when the study ends, indicated as a string in format YYYYMMDD; if increment is ‘year’ this must be a December 31st, if  increment is ‘month’ this must be a end of the month,  if increment is ‘week’ and this is not a Sunday, then the last week is lasting less than 7 days and the corresponding value in the output is marked with an asterisk 
-  - **Start_date (str)**:  variable name of the -dataset- containing the date when the information recorded in record starts to be valid
-  - **End_date (str)**:  variable name of the -dataset- containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date;
-  - **Birth_date (str)**: (optional) variable name containing the birth date of the person; if this s specified, the option agebands is required
-  - **Outcomes (list of strings)**: list of variable names, each associated to an event; each variable contains the first date when an event occurred to a person; the value must be the same across all the records of the same person
+  - **Dataset (str)**: name of the data.table dataset containing the cohort: it must be in memory
+  - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
+  - **Start_study_time (date)**: date when the study starts; 
+  - **End_study_time (date)**: date when the study ends
+  - **Start_date (date)**:  variable name of the -dataset- containing the date when the information recorded in record starts to be valid (in particular the first value of the UoO is the date of cohort entry of thet UoO)
+  - **End_date (date)**:  variable name of the -dataset- containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date (in particular the last value of the UoO is the date of cohort exit of thet UoO);
+  - **Birth_date (date)**: (optional) variable name containing the birth date of the person; if this s specified, the option agebands is required
+  - **Outcomes (list of strings)**: list of variable names, each associated to an event; 
   - **Strata (list of strings)**: (optional) list of variable names, each associated to a categorical variable; 
   - **Name_event (string)**: name of the variable of dataset_events containing  the label of the events to be observed
-  - **Date_event (string)**: name of the variable of dataset_events containing  the date of the events to be observed
+  - **Date_event (date)**: name of the variable of dataset_events containing  the date of the events to be observed
   - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+(the last is missing if include_remaning_ages=FALSE)
   - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
   - **Increment (year/month/week/day)**: across which timeframe rates need to be computed from start_study_time to end_study_time
   - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
-  - **Aggregate (bool)**: (optional) default TRUE: if TRUE, the persontime of all events and overall, as well as the number of events, are aggregated per timeframe and, if specified, by agebands and/or strata
+  - **Aggregate (bool)**: (optional) default TRUE: if TRUE, the prevalence of all events are aggregated per timeframe and, if specified, by agebands and/or strata
 
 ##	Action
 - Remove records of dataset that don’t overlap the window between start_study_time and end_study_time
