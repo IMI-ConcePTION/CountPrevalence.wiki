@@ -21,40 +21,41 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 <i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs ti be recorded in a separate record</i>
 
-- Main parameters
+- **Main parameters**
   - **parameters describing design**: 
     - **Type_prevalence (str: 'point'/'period')**: if 'point': the function computes point prevalence, that is, the event must have been recorded before the date of interest; if 'period: the function computes period prevalence, that is, the event must have been recorded during the period of interest
-  - **parameters describing time if Type_prevalence == "point"**, one of the following options must be specified: 
+  - **parameters describing time if Type_prevalence == "point"**, one and only one of the following options must be specified: 
     - **Points_in_time (list of dates, optional)**: this is a list of dates, or a list of date variables in the -Dataset_events- dataset; example: Points_in_time = c(study_entry_date, date_first_hospitalisation) 
-    - **Increment (year/month/week/day, optional)**: this specified that point prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day; by default, the prevalence is computed on the first day of the period
-  - **parameters describing time if Type_prevalence == "period"**, one of the following options must be specified: 
+    - **Increment (year/month/week/day, optional)**: this specified that point prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time; by default, the prevalence is computed on the first day of the period
+  - **parameters describing time if Type_prevalence == "period"**, one and only one of the following options must be specified: 
     - **Periods_of_time (list of pairs of dates, optional)**: this is a list of pairs of dates, or a list of pairs date variables in the -Dataset_events- dataset; example: Periods_of_time = list(list(start_first_trimester,end_first_trimester),list(start_second_trimester,end_second_trimester),start_third_trimester,end_third_trimester)
-    - **Increment_period (year/month/week/day, optional)**: this specified that period prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day;
+    - **Increment_period (year/month/week/day, optional)**: this specified that period prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time;
   - **parameters describing datasets**: 
     - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
-    - **Dataset (str)**: name of the data.table dataset containing the cohort: it must be in memory
-  - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
-  - **Start_study_time (date)**: date when the study starts; 
-  - **End_study_time (date)**: date when the study ends
-  - **Start_date (date)**:  variable name of the -dataset- containing the date when the information recorded in record starts to be valid (in particular the first value of the UoO is the date of cohort entry of thet UoO)
-  - **End_date (date)**:  variable name of the -dataset- containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date (in particular the last value of the UoO is the date of cohort exit of thet UoO);
-  - **Birth_date (date)**: (optional) variable name containing the birth date of the person; if this s specified, the option agebands is required
-  - **Outcomes (list of strings)**: list of variable names, each associated to an event; 
-  - **Strata (list of strings)**: (optional) list of variable names, each associated to a categorical variable; 
-  - **Name_event (string)**: name of the variable of dataset_events containing  the label of the events to be observed
-  - **Date_event (date)**: name of the variable of dataset_events containing  the date of the events to be observed
-  - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+(the last is missing if include_remaning_ages=FALSE)
-  - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
-  - **Increment (year/month/week/day)**: across which timeframe rates need to be computed from start_study_time to end_study_time
-  - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
-  - **Aggregate (bool)**: (optional) default TRUE: if TRUE, the prevalence of all events are aggregated per timeframe and, if specified, by agebands and/or strata
+    - **Dataset_cohort (str)**: name of the data.table dataset containing the cohort: it must be in memory
+  - **parameters describing variables**: 
+    - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
+    - **Start_date (date)**:  variable name of the Dataset_cohort containing the date when the information recorded in record starts to be valid (in particular the first value of the UoO is the date of cohort entry of thet UoO)
+    - **End_date (date)**:  variable name of the Dataset_cohort containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date (in particular the last value of the UoO is the date of cohort exit of thet UoO);
+    - **Birth_date (date)**: (optional) variable name containing the birth date of the person in Dataset_cohort; if this is specified, the option Age_bands is required
+    - **Strata (list of strings)**: (optional) list of names of variables of Dataset_cohort, each associated to a categorical variable; 
+    - **Name_event (string)**: name of the variable of Dataset_events containing  the label of the events to be observed
+    - **Date_event (date)**: name of the variable of Dataset_events containing  the date of the events to be observed
+  - **Other parameters**: 
+    - **Outcomes (list of strings)**: list of variable names, each associated to an event; 
+    - **Start_study_time (date)**: date when the study starts; 
+    - **End_study_time (date)**: date when the study ends;
+    - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+(the last is missing if include_remaning_ages=FALSE)
+    - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
+    - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
+    - **Aggregate (bool)**: (optional) default FALSE: if TRUE, the prevalence of all events are aggregated per timeframe and, if specified, by Age_bands and/or Strata
 
 ##	Action
-- Remove records of dataset that don’t overlap the window between start_study_time and end_study_time
+- Remove records of dataset that don’t overlap the window between Start_study_time and End_study_time
 - Check all the assumptions are correct, otherwise throw an error
 - Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start and end dates of each record corresponding to the birthdays
-- Split person time in time frames
-- Merge the dataset_events with the dataset, by imposing that person_id coincide, and that date_event is in the persontime 
+- If 
+- Merge the dataset_events with the dataset, by imposing that UoO coincide, and that date_event is in the persontime 
 - For each event generate a binary variable which is 1 in the record where the outcome occurs
 - Create length of person time observed in general and for each outcome
 - If requested, aggregate
