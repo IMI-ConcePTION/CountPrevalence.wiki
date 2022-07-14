@@ -18,11 +18,21 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - the UoO identifier
     - a variable date
     - a variable containing name of the event
+
 <i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs ti be recorded in a separate record</i>
 
 - Main parameters
-  - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
-  - **Dataset (str)**: name of the data.table dataset containing the cohort: it must be in memory
+  - **parameters describing design**: 
+    - **Type_prevalence (str: 'point'/'period')**: if 'point': the function computes point prevalence, that is, the event must have been recorded before the date of interest; if 'period: the function computes period prevalence, that is, the event must have been recorded during the period of interest
+  - **parameters describing time if Type_prevalence == "point"**, one of the following options must be specified: 
+    - **Points_in_time (list of dates, optional)**: this is a list of dates, or a list of date variables in the -Dataset_events- dataset; example: Points_in_time = c(study_entry_date, date_first_hospitalisation) 
+    - **Increment (year/month/week/day, optional)**: this specified that point prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day; by default, the prevalence is computed on the first day of the period
+  - **parameters describing time if Type_prevalence == "period"**, one of the following options must be specified: 
+    - **Periods_of_time (list of pairs of dates, optional)**: this is a list of pairs of dates, or a list of pairs date variables in the -Dataset_events- dataset; example: Periods_of_time = list(list(start_first_trimester,end_first_trimester),list(start_second_trimester,end_second_trimester),start_third_trimester,end_third_trimester)
+    - **Increment_period (year/month/week/day, optional)**: this specified that period prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day;
+  - **parameters describing datasets**: 
+    - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
+    - **Dataset (str)**: name of the data.table dataset containing the cohort: it must be in memory
   - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
   - **Start_study_time (date)**: date when the study starts; 
   - **End_study_time (date)**: date when the study ends
