@@ -2,17 +2,18 @@
 
 ## Context
 
-CountPrevalence is meant to be used in studies where point and/or period prevalence of one or more events need to be computed in multiple points or spans of times (years, or months, ...), possibly across strata of categorical variables such as age band and/or sex. 
+CountPrevalence is meant to be used in studies where point and/or period prevalence of one or more conditions, or prevalence of use of a medicinal product, need to be computed in multiple points or spans of times (years, or months, ...), possibly across strata of categorical variables such as age band and/or sex. 
 
 ## Purpose
-CountPrevalence takes as input a dataset where a cohort of persons (or other units of observations, UoO) is recorded with covariates. Covariates my be time-dependent, and in this case multiple records per UoO are included, each with disjoint observation windows. The function associates to each point or period of time in study the number of UoOs observed (denominator) and the number of prevalent UoOs (numerator), possibly across the strata of the covariates.
+CountPrevalence takes as input a dataset where a cohort of persons (or other units of observations, UoO) is recorded with covariates. Covariates my be time-dependent, and in this case multiple records per UoO are included, each with disjoint observation windows. The function associates to each point or period of time in study the number of UoOs observed (denominator) and the number of prevalent UoOs (numerator), possibly across the strata of the covariates. Point and period prevalence are intended to refer to a condition, which may either be chronic or have a start and end date; prevalence of use is the proportion of the population who uses a medicinal product during a span of time, and this may refer either to the date when the use start, or to the whole  duration of use of the product.
+
 ## Input
 
 - Structure of input data: 
   - a “cohort” dataset with
     - a UoO identifier
     - start and end date of validity of the information of each record
-    - birth date of the person (optional); if multiple record for the same person are available, this date should be the same
+    - birth date of the person (optional); if multiple record for the same person are available, this date should be the same across all records of the person
     - a list of (possibly time-dependent) variables (optional)
   - an “events” dataset with
     - the UoO identifier
@@ -23,14 +24,14 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 - **Main parameters**
   - **parameters describing design**: 
-    - **Type_prevalence (str: 'point'/'period')**: if 'point': the function computes point prevalence, that is, the event must have been recorded before the date of interest; if 'period: the function computes period prevalence, that is, the event must have been recorded during the period of interest
+    - **Type_prevalence (str: 'point'/'period'/'of use')**: if 'point': the function computes point prevalence, that is, the event must have started before the date of interest (and, in case there is an end date, the event must not have ended yet); if 'period: the function computes period prevalence, that is, the event must overlap the period of interest: the event must have started before or during the period of interest (and, in case there is an end date, the event must not have ended yet at the end of the period of interest); if 'of use': the function computes prevalence of use, that is, the event must have been recorded at any time during the period of interest, or, if there is an end date, it may have ended during the period of interest;
   - **parameters describing time if Type_prevalence == "point"**, one and only one of the following options must be specified: 
     - **Points_in_time (list of dates, optional)**: this is a list of dates, or a list of date variables in the -Dataset_events- dataset; example: Points_in_time = c(study_entry_date, date_first_hospitalisation) 
     - **Increment (year/month/week/day, optional)**: this specified that point prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time; by default, the prevalence is computed on the first day of the period
-  - **parameters describing time if Type_prevalence == "period"**, one and only one of the following options must be specified: 
+  - **parameters describing time if Type_prevalence == "period"** or Type_prevalence == "of use"**, one and only one of the following options must be specified: 
     - **Periods_of_time (list of pairs of dates, optional)**: this is a list of pairs of dates, or a list of pairs date variables in the -Dataset_events- dataset; example: Periods_of_time = list(list(start_first_trimester,end_first_trimester),list(start_second_trimester,end_second_trimester),start_third_trimester,end_third_trimester)
     - **Increment_period (year/month/week/day, optional)**: this specified that period prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time;
-  - **parameters describing datasets**: 
+    - **parameters describing datasets**: 
     - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
     - **Dataset_cohort (str)**: name of the data.table dataset containing the cohort: it must be in memory
   - **parameters describing variables**: 
@@ -41,6 +42,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **Strata (list of strings)**: (optional) list of names of variables of Dataset_cohort, each associated to a categorical variable; 
     - **Name_event (string)**: name of the variable of Dataset_events containing  the label of the events to be observed
     - **Date_event (date)**: name of the variable of Dataset_events containing  the date of the events to be observed
+    - **Date_end_event (str, optional)**: date of end of the condition, or of duration of a drug exposure;
   - **Other parameters**: 
     - **Outcomes (list of strings)**: list of variable names, each associated to an event; 
     - **Start_study_time (date)**: date when the study starts; 
