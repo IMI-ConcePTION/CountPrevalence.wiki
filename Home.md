@@ -55,7 +55,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 ##	Action
 - Remove records of dataset that don’t overlap the window between Start_study_time and End_study_time
 - Check all the assumptions are correct, otherwise throw an error
-- Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start and end dates of each record corresponding to the birthdays
+- Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start corresponding to the birthdays and end dates to the day before, of each record.
 - If 
 - Merge the dataset_events with the dataset, by imposing that UoO coincide, and that date_event is in the persontime 
 - For each event generate a binary variable which is 1 in the record where the outcome occurs
