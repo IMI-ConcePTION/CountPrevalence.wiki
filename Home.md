@@ -54,6 +54,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 ##	Action
 - Remove records of dataset that don’t overlap the window between Start_study_time and End_study_time
+- Compute statistics of censored persons which have speels ending before the end of the period or the point prevalence date.
 - Check all the assumptions are correct, otherwise throw an error
 - Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start corresponding to the birthdays and end dates to the day before, of each record.
 - If 
