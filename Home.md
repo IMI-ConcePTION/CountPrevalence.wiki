@@ -15,12 +15,12 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - start and end date of validity of the information of each record
     - birth date of the person (optional); if multiple record for the same person are available, this date should be the same across all records of the person
     - a list of (possibly time-dependent) variables (optional)
-  - an “events” dataset with
+  - a “conditions” dataset with
     - the UoO identifier
     - a variable date
-    - a variable containing name of the event
+    - a variable containing name of the condition
 
-<i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs ti be recorded in a separate record</i>
+<i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs to be recorded in a separate record</i>
 
 - **Main parameters**
   - **parameters describing design**: 
@@ -31,8 +31,8 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
   - **parameters describing time if Type_prevalence == "period"** or Type_prevalence == "of use"**, one and only one of the following options must be specified: 
     - **Periods_of_time (list of pairs of dates, optional)**: this is a list of pairs of dates, or a list of pairs date variables in the -Dataset_events- dataset; example: Periods_of_time = list(list(start_first_trimester,end_first_trimester),list(start_second_trimester,end_second_trimester),start_third_trimester,end_third_trimester)
     - **Increment_period (year/month/week/day, optional)**: this specified that period prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time;
-    - **parameters describing datasets**: 
-    - **Dataset_events (str)**: name of the data.table dataset containing events: it must be in memory
+  - **parameters describing datasets**: 
+    - **Dataset_conditions (str)**: name of the data.table dataset containing conditions or treatment episodes: it must be in memory
     - **Dataset_cohort (str)**: name of the data.table dataset containing the cohort: it must be in memory
   - **parameters describing variables**: 
     - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
@@ -40,11 +40,11 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **End_date (date)**:  variable name of the Dataset_cohort containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date (in particular the last value of the UoO is the date of cohort exit of thet UoO);
     - **Birth_date (date)**: (optional) variable name containing the birth date of the person in Dataset_cohort; if this is specified, the option Age_bands is required
     - **Strata (list of strings)**: (optional) list of names of variables of Dataset_cohort, each associated to a categorical variable; 
-    - **Name_event (string)**: name of the variable of Dataset_events containing  the label of the events to be observed
-    - **Date_event (date)**: name of the variable of Dataset_events containing  the date of the events to be observed
-    - **Date_end_event (str, optional)**: date of end of the condition, or of duration of a drug exposure;
+    - **Name_condition (string)**: name of the variable of Dataset_events containing  the labels of the conditions to be observed (listed in the parameter -Conditions- below) 
+    - **Date_condition (date)**: name of the variable of Dataset_events containing  the date of the events to be observed
+    - **Date_end_condition (str, optional)**: date of end of the condition, or of duration of a drug exposure;
   - **Other parameters**: 
-    - **Outcomes (list of strings)**: list of variable names, each associated to an event; 
+    - **Conditions (list of strings)**: list of label names, each associated to a condition whose prevalence must be calculated (they must be values of the variable -Name_condition-); 
     - **Start_study_time (date)**: date when the study starts; 
     - **End_study_time (date)**: date when the study ends;
     - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+(the last is missing if include_remaning_ages=FALSE)
@@ -54,11 +54,11 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 ##	Action
 - Remove records of dataset that don’t overlap the window between Start_study_time and End_study_time
-- Compute statistics of censored persons which have speels ending before the end of the period or the point prevalence date.
+- Compute statistics of censored persons which have spells ending before the end of the period or the point prevalence date.
 - Check all the assumptions are correct, otherwise throw an error
 - Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start corresponding to the birthdays and end dates to the day before, of each record.
 - If 
-- Merge the dataset_events with the dataset, by imposing that UoO coincide, and that date_event is in the persontime 
+- Merge the dataset_conditions with the dataset, by imposing that UoO coincide, and that date_event is in the persontime 
 - For each event generate a binary variable which is 1 in the record where the outcome occurs
 - Create length of person time observed in general and for each outcome
 - If requested, aggregate
