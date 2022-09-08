@@ -142,4 +142,4 @@ PREG_06,P00000005,preg_start,32,1,0,0,0
 
 ## Other examples
 
-See other examples in the code tab at [this link](https://github.com/IMI-ConcePTION/CountPersonTime/tree/main/examples/). To execute the examples, run the to_run.R script in each subfolder
+See other examples in the code tab at [this link](https://github.com/IMI-ConcePTION/CountPrevalence/tree/main/examples/). To execute the examples, run the to_run.R script in each subfolder
