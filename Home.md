@@ -82,7 +82,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 ## Example
 
-In this example, 5 persons are recorded with start and end of pregnancies, and a list of their condistion is recorded in another file. Person P00000004 has two pregnancies
+In this example, 5 persons are recorded with start and end of pregnancies, and a list of their condition is recorded in another file. Person P00000004 has two pregnancies. Each person is observed only during pregnancy, and point prevalence of the conditions are observed at the start and end of their pregnancies. There are three conditions of interest: epilepsia, depression, and asthma.
 
 - Input: **cohort**
 
@@ -123,7 +123,8 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
 
 ```
 
-- Output **output_dataset** (note that P001 has two records for 2017 since she turns 18 on 25 March 2017 and therefore changes age band)
+- The individual-level output is as follows, note that P000004 changes prevalence of asthma between the two pregnancies, and that P000002 is never obsrved as prevalent with her depression because the condition is recorded after her pregnancy has ended.
+
 ```
 preg_id,person_id,timeframe,age_at_preg_start,in_population,prev_epilepsia,prev_depression_prev_asthma
 PREG_01,P00000001,preg_start,37,1,1,0,0
