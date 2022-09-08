@@ -12,6 +12,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 - Structure of input data: 
   - a “cohort” dataset with
     - a UoO identifier
+    - a key (optional): if the linkage between cohort and consitions dataset is not via the UiO
     - start and end date of validity of the information of each record
     - birth date of the person (optional); if multiple record for the same person are available, this date should be the same across all records of the person
     - a list of (possibly time-dependent) variables (optional)
@@ -58,15 +59,12 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 - Compute statistics of censored persons which have spells ending before the end of the period or the point prevalence date.
 - Check all the assumptions are correct, otherwise throw an error
 - Associate to each person their ageband in all the observations, if there are multiple agebands create as many records as are the agebands, with start corresponding to the birthdays and end dates to the day before, of each record.
-- If 
-- Merge the dataset_conditions with the dataset, by imposing that UoO coincide, and that date_event is in the persontime 
-- For each event generate a binary variable which is 1 in the record where the outcome occurs
-- Create length of person time observed in general and for each outcome
-- If requested, aggregate
+- ...
 
 ##	Structure of output
 - If aggregate is FALSE:
-  - person identifier (same name as in the input)
+  - UiO identifier (same name as in the input)
+  - key identifier (same name as in the input)
   - timeframe: 
     - if the timeframe was a list of dates/periods, this variable contains the date/periods as listed in the input (if they are variables, this is the variable name)
     - if timeframe was ‘yearly’, this contains the list of calendar years from start_study_time to end_study_time; 
@@ -83,50 +81,63 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 ## Example
 
-- Input: **cohort**
-```
+In this example, 5 persons are recorded with start and end of pregnancies, and a list of their condistion is recorded in another file. Person P00000004 has two pregnancies
 
+- Input: **cohort**
+
+```
+preg_id,person_id,preg_start,preg_end,age_at_preg_start
+PREG_01,P00000001,2018-12-02,2019-08-31,37
+PREG_02,P00000002,2018-10-30,2019-01-31,32          
+PREG_03,P00000003,2016-08-18,2017-04-26,29
+PREG_04,P00000004,2016-10-29,2017-08-11,25
+PREG_05,P00000004,2018-06-08,2019-02-21,28
+PREG_06,P00000005,2014-04-26,2015-02-06,32
 ```
 
 - Input: **conditions**
 ```
 person_id,date_condition,condition
 P00000001,1999-04-16,epilepsia
+P00000001,2015-12-01,epilepsia
 P00000002,2019-03-13,depression
 P00000004,2018-02-03,asthma
 ```
-output_dataset <- CountPrevalence(Dataset=”dataset”,
-                                   Dataset_events=”dataset_events”,
-                                   Person_id=”person_id”, 
-                                   Start_date=”start”, 
-                                   End_date=”end”, 
-                                   Start_study_time=”2015-01-01”,
-                                   End_study_time=”2019-12-31”,
-                                   Name_event=”name_event”,
-                                   Date_event=”date_event”,
-                                   Strata=c(“gender”),
-                                   Increment=”year”,
-                                   Birth_date=”dob”,
-                                   Agebands=c(0,18,45,65),
-                                   Aggregate=FALSE
-                                   )
+- Command
+
+```
+prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
+                                       Dataset_events = conditions,
+                                       UoO_id = c("person_id"),
+                                       Type_prevalence = "point",
+                                       Points_in_time = c("preg_start","preg_end"),
+                                       Start_date = "preg_start",
+                                       End_date = "preg_end",
+                                       Name_condition = "condition",
+                                       Date_dondition = "date_condition",
+                                       Conditions = c("epilepsia","depression","asthma"),
+                                       strata = c("age_at_preg_start"),
+                                       Aggregate = FALSE
+                                       )
+
 ```
 
 - Output **output_dataset** (note that P001 has two records for 2017 since she turns 18 on 25 March 2017 and therefore changes age band)
-
-| person_id | timeframe | gender | ageband | persontime | persontime_outcome1 | outcome1 |
-|-----------|-----------|--------|---------|------------|---------------------|----------|
-| P001 | 2015 | F | 0-17 | 365 | 365 | 0 |
-| P001 | 2016 | F | 0-17 | 366 | 366 | 0 |
-| P001 | 2017 | F | 0-17 | 84 | 84 | 0 |
-| P001 | 2017 | F | 18-44 | 281 | 281 | 0 |
-| P001 | 2018 | F | 18-44 | 246 | 246 | 0 |
-| P002 | 2015 | F | 18-44 | 49 | 49 | 0 |
-| P002 | 2016 | F | 18-44 | 366 | 366 | 0 |
-| P002 | 2017 | F | 18-44 | 365 | 177 | 1 |
-| P002 | 2018 | F | 18-44 | 365 | 0 | 0 |
-|P002 | 2019 | F | 18-44 | 365 | 0 | 0 |
-
+```
+person_id,timeframe,age_at_preg_start,in_population,prev_epilepsia,prev_depression_prev_asthma
+P00000001,preg_start,37,1,1,0,0
+P00000001,preg_end,37,1,1,0,0
+P00000002,preg_start,32,1,0,0,0          
+P00000002,preg_end,32,1,0,0,0          
+P00000003,preg_start,29,1,0,0,0
+P00000003,preg_end,29,1,0,0,0
+P00000004,preg_start,25,1,0,0,0
+P00000004,preg_end,28,1,0,0,0
+P00000004,preg_start,27,1,0,0,1
+P00000004,preg_end,27,1,0,0,1
+P00000005,preg_start,32,1,0,0,0
+P00000005,preg_start,32,1,0,0,0
+```
 
 ## Other examples
 
