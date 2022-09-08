@@ -15,16 +15,17 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - start and end date of validity of the information of each record
     - birth date of the person (optional); if multiple record for the same person are available, this date should be the same across all records of the person
     - a list of (possibly time-dependent) variables (optional)
-  - a “conditions” dataset with
+  - a “conditions” dataset with possibly many records per person
     - the UoO identifier
     - a variable date
+    - possibly, a variable 'end date'
     - a variable containing name of the condition
 
-<i>Note that in the “cohort” dataset, the time intervals cannot overlap; whenever a time-dependent variable changes value, this needs to be recorded in a separate record</i>
+<i>Note that in the “cohort” dataset, there may be multiple obserations per UoO, but the time intervals cannot overlap; whenever a time-dependent variable changes value, this is recorded in a separate record; in the second dataset, time intervals for the same condition may overlap (this may often be the case when the condition is use of a medicine)</i>
 
 - **Main parameters**
   - **parameters describing design**: 
-    - **Type_prevalence (str: 'point'/'period'/'of use')**: if 'point': the function computes point prevalence, that is, the event must have started before the date of interest (and, in case there is an end date, the event must not have ended yet); if 'period: the function computes period prevalence, that is, the event must overlap the period of interest: the event must have started before or during the period of interest (and, in case there is an end date, the event must not have ended yet at the end of the period of interest); if 'of use': the function computes prevalence of use, that is, the event must have been recorded at any time during the period of interest, or, if there is an end date, it may have ended during the period of interest;
+    - **Type_prevalence (str: 'point'/'period'/'of use')**: if 'point': the function computes point prevalence, that is, the condition must have started before the date of interest (and, in case there is an end date, the event must not have ended yet); if 'period: the function computes period prevalence, that is, the condition must overlap the period of interest: the condition must have started before the end of the period of interest (and, in case there is an end date, the condition must not have ended yet at the start of the period of interest); if 'of use': the function computes prevalence of use, that is, the condition is medicine use and must have been recorded at any time during the period of interest, or, if there is an end date, it may have ended during the period of interest;
   - **parameters describing time if Type_prevalence == "point"**, one and only one of the following options must be specified: 
     - **Points_in_time (list of dates, optional)**: this is a list of dates, or a list of date variables in the -Dataset_events- dataset; example: Points_in_time = c(study_entry_date, date_first_hospitalisation) 
     - **Increment (year/month/week/day, optional)**: this specified that point prevalence must be specified, respectively, every calendar year, every calendar month, every calendar week, every day from Start_study_time to End_study_time; by default, the prevalence is computed on the first day of the period
@@ -47,7 +48,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **Conditions (list of strings)**: list of label names, each associated to a condition whose prevalence must be calculated (they must be values of the variable -Name_condition-); 
     - **Start_study_time (date)**: date when the study starts; 
     - **End_study_time (date)**: date when the study ends;
-    - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+(the last is missing if include_remaning_ages=FALSE)
+    - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+ (the last is missing if include_remaning_ages=FALSE)
     - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
     - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
     - **Aggregate (bool)**: (optional) default FALSE: if TRUE, the prevalence of all events are aggregated per timeframe and, if specified, by Age_bands and/or Strata
@@ -67,37 +68,34 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 - If aggregate is FALSE:
   - person identifier (same name as in the input)
   - timeframe: 
-    - if timeframe was ‘yearly’ this, this contains the list of calendar years from start_study_time to end_study_time; 
-    - if timeframe was ‘monthly’ this, this contains the list of calendar months from start_study_time to end_study_time; 
-    - if timeframe was ‘weekly’ this, this contains the list of calendar weeks from start_study_time to end_study_time; 
-    - if timeframe was ‘daily’ this, this contains the list of days from start_study_time to end_study_time
+    - if the timeframe was a list of dates/periods, this variable contains the date/periods as listed in the input (if they are variables, this is the variable name)
+    - if timeframe was ‘yearly’, this contains the list of calendar years from start_study_time to end_study_time; 
+    - if timeframe was ‘monthly’, this contains the list of calendar months from start_study_time to end_study_time; 
+    - if timeframe was ‘weekly’, this contains the list of calendar weeks from start_study_time to end_study_time; 
+    - if timeframe was ‘daily’, this contains the list of days from start_study_time to end_study_time
   - strata (if specified): contains the values of the strata observed by the person in the timeframes
   - ageband (if specified): contains the values of the agebands observed by the person in the timeframes
-  - persontime: contains the overall person time of the person in that timeframe in those strata/agebands; unit of persontime is always days
-  - persontime for each outcome: contains the person time of the person in that timeframe in those strata/agebands, considering that outcome as a censoring criterion; 
-  - a binary variable for each outcome, named as the corresponding outcome, containing 1 if the person experienced the outcome at the end of that timeframe
+  - in_population: contains a binary variable of the record: 1 if the record is in the denominator of the prevalence, and 0 otherwise
+  - for each condition, a binary variable prev__condition_, containing 1 if the person was prevalent during that timeframe
 
 - If aggregate is TRUE:
-  - The same as before, but persontime variables are aggregated per timeframe and, if specified, per ageband and/or strata
+  - The same as before, but the in_population and prev_ variables are aggregated per timeframe and, if specified, per ageband and/or strata
 
 ## Example
 
-- Input: **dataset**
-
-| person_id | start       | end        | dob        | gender|
-| ----------|-------------|------------|------------|-------|
-| P001      | 1999-03-25  | 2018-09-03 | 1999-03-25 | F     |
-| P002      | 2015-11-12  |            | 1980-12-03 | F     |
-
-
-- Input: **dataset_events**
-
-| person_id| name_event | date_event|
-| ---------|------------|-----------|
-| P002     |outcome1    | 2017-06-26|
+- Input: **cohort**
+```
 
 ```
-output_dataset <- CreatePersonTime(Dataset=”dataset”,
+
+- Input: **conditions**
+```
+person_id,date_condition,condition
+P00000001,1999-04-16,epilepsia
+P00000002,2019-03-13,depression
+P00000004,2018-02-03,asthma
+```
+output_dataset <- CountPrevalence(Dataset=”dataset”,
                                    Dataset_events=”dataset_events”,
                                    Person_id=”person_id”, 
                                    Start_date=”start”, 
