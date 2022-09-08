@@ -37,7 +37,8 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **Dataset_conditions (str)**: name of the data.table dataset containing conditions or treatment episodes: it must be in memory
     - **Dataset_cohort (str)**: name of the data.table dataset containing the cohort: it must be in memory
   - **parameters describing variables**: 
-    - **UoO_id (str)**: name of the variable containing the identifier of the UoO in both datasets
+    - **UoO_id (str)**: name of the variable containing the identifier of the UoO in the cohort datasets
+    - **key (str)**: name of the variable containing the linkage variable between the two datasets; if this is missing, it is intended that it coincided with UoO_id;
     - **Start_date (date)**:  variable name of the Dataset_cohort containing the date when the information recorded in record starts to be valid (in particular the first value of the UoO is the date of cohort entry of thet UoO)
     - **End_date (date)**:  variable name of the Dataset_cohort containing the date when the information recorded in the record ends to be valid; if this is missing, end_study_time is assumed to be the end of the record; end_record must be a date occurring after start_date; the same person cannot have overlapping intervals  start_date- end_date (in particular the last value of the UoO is the date of cohort exit of thet UoO);
     - **Birth_date (date)**: (optional) variable name containing the birth date of the person in Dataset_cohort; if this is specified, the option Age_bands is required
