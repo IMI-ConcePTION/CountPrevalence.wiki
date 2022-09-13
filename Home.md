@@ -109,7 +109,8 @@ P00000004,2018-02-03,asthma
 ```
 prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
                                        Dataset_events = conditions,
-                                       UoO_id = c("person_id"),
+                                       UoO_id = c("preg_id"),
+                                       key = c("person_id"),
                                        Type_prevalence = "point",
                                        Points_in_time = c("preg_start","preg_end"),
                                        Start_date = "preg_start",
