@@ -22,7 +22,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - possibly, a variable 'end date'
     - a variable containing name of the condition
 
-<i>Note that in the “cohort” dataset, there may be multiple obserations per UoO, but the time intervals cannot overlap; whenever a time-dependent variable changes value, this is recorded in a separate record; in the second dataset, time intervals for the same condition may overlap (this may often be the case when the condition is use of a medicine)</i>
+<i>Note that in the “cohort” dataset, there may be multiple observations per UoO, but the time intervals cannot overlap; whenever a time-dependent variable changes value, this is recorded in a separate record. On the contrary, in the “conditions” dataset, time intervals for the same condition may overlap (this may often be the case when the condition is use of a medicine)</i>
 
 - **Main parameters**
   - **parameters describing design**: 
