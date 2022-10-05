@@ -147,64 +147,70 @@ P00000003,1999-11-01,2019-11-03,20220101,0,0,0
 
 ## Example 2
 
-In this example, 5 persons are recorded with start and end of pregnancies, and a list of their condition is recorded in another file. Person P00000004 has two pregnancies. Each person is observed only during pregnancy, and point prevalence of the conditions are observed at the start and end of their pregnancies. There are three conditions of interest: epilepsia, depression, and asthma.
+In this example, 5 pregnancies are recorded with start and end of pregnancy and of each pregnancy trimester. The second pregnancy PREG_02, ends during the second trimester. Two pregnancies, PREG_04 and PREG_05, are associated with the same person, P00000004. A categorical variable (region of residence at start of pregnancy) is recorded as well. A list of medicine dispensings is recorded in another file, associated with the same personal identifier. Each pregnancy is observed only from start to end, and prevalence of use of three medicines (antiepileptics, antidepressants, and antiasthma) are observed during each trimester.
 
 - Input: **cohort**
 
 ```
-preg_id,person_id,preg_start,preg_end,age_at_preg_start
-PREG_01,P00000001,2018-12-02,2019-08-31,37
-PREG_02,P00000002,2018-10-30,2019-01-31,32          
-PREG_03,P00000003,2016-08-18,2017-04-26,29
-PREG_04,P00000004,2016-10-29,2017-08-11,25
-PREG_05,P00000004,2018-06-08,2019-02-21,28
-PREG_06,P00000005,2014-04-26,2015-02-06,32
+preg_id,person_id,preg_start,tri1_end,tri2_start,tri2_end,tri3_start,tri3_end,preg_end,region_at_pregnancy_start
+PREG_01,P00000001,2018-12-02,2019-03-01,2019-03-02,2019-06-06,2019-06-07,2019-08-31,2019-08-31,A
+PREG_02,P00000002,2018-10-30,2019-01-27,2019-01-28,2019-01-31,,,2019-01-31,A          
+PREG_03,P00000003,2016-08-18,2016-11-15,2016-11-16,2017-02-20,2017-02-21,2017-04-26,2017-04-26,B
+PREG_04,P00000004,2016-10-29,2017-01-26,2017-01-27,2017-05-03,2017-05-04,2017-08-11,2017-08-11,B
+PREG_05,P00000004,2018-06-08,2018-09-05,2018-09-06,2018-12-11,2018-12-12,2019-02-21,2019-02-21,B
 ```
 
-- Input: **conditions**
+- Input: **medicines**
 ```
-person_id,date_condition,condition
-P00000001,1999-04-16,epilepsia
-P00000001,2015-12-01,epilepsia
-P00000002,2019-03-13,depression
-P00000004,2018-02-03,asthma
+person_id,date_dispensing,type_of_medicine
+P00000001,2015-11-01,antiepileptic
+P00000001,2018-12-18,antiepileptic
+P00000001,2018-12-29,antidepressant
+P00000001,2019-03-24,antiepileptic
+P00000001,2019-06-09,antiepileptic
+P00000002,2019-03-13,antidepressant
+P00000004,2019-01-23,antiasthma
+P00000004,2019-01-25,analgesic
 ```
 - Command
 
 ```
 prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
                                        Dataset_events = conditions,
-                                       UoO_id = c("preg_id"),
+                                       UoO_id = c("PREG_ID"),
                                        key = c("person_id"),
-                                       Type_prevalence = "point",
-                                       Points_in_time = c("preg_start","preg_end"),
+                                       Type_prevalence = "of use",
+                                       Periods_of_time = list(list(preg_start,tri1_end),list(tri2_start,tri2_end),list(tri3_start,tri3_end)),
                                        Start_date = "preg_start",
                                        End_date = "preg_end",
-                                       Name_condition = "condition",
-                                       Date_dondition = "date_condition",
-                                       Conditions = c("epilepsia","depression","asthma"),
-                                       strata = c("age_at_preg_start"),
+                                       Name_condition = "type_of_medicine",
+                                       Date_dondition = "date_dispensing",
+                                       Conditions = c("antiepileptic","antidepressant","antiasthma"),
+                                       strata = c("region_at_pregnancy_start"),
                                        Aggregate = FALSE
                                        )
-
 ```
 
-- The individual-level output is as follows, note that P000004 changes prevalence of asthma between the two pregnancies, and that P000002 is never observed as prevalent with her depression because the condition is recorded after her pregnancy has ended.
-
+- The individual-level output is as follows. Note that 
+   - P000001 has was dispensed both with antiepileptic and antidepressant medications during the first trimester, and antiepileptic during the second and third
+   - P000002 has no non-zero prevalence of use variable, because her dispensing fo antidepressant took place after the end of her pregnancy
+   - one of the medications of P000004is an analgesic that is not among the studies drugs, so the record is ignored 
 ```
-preg_id,person_id,timeframe,age_at_preg_start,in_population,prev_epilepsia,prev_depression_prev_asthma
-PREG_01,P00000001,preg_start,37,1,1,0,0
-PREG_01,P00000001,preg_end,37,1,1,0,0
-PREG_02,P00000002,preg_start,32,1,0,0,0          
-PREG_02,P00000002,preg_end,32,1,0,0,0          
-PREG_03,P00000003,preg_start,29,1,0,0,0
-PREG_03,P00000003,preg_end,29,1,0,0,0
-PREG_04,P00000004,preg_start,25,1,0,0,0
-PREG_04,P00000004,preg_end,28,1,0,0,0
-PREG_05,P00000004,preg_start,28,1,0,0,1
-PREG_05,P00000004,preg_end,28,1,0,0,1
-PREG_06,P00000005,preg_start,32,1,0,0,0
-PREG_06,P00000005,preg_start,32,1,0,0,0
+preg_id,person_id,preg_start,preg_end,timeframe,region,in_population,prev_use_antiepileptic,prev_use_antidepressant,prev_use_antiasthma,region_at_pregnancy_start
+PREG_01,P00000001,2018-12-02,2019-08-31,preg_start-tri1_end,1,1,1,0,A
+PREG_01,P00000001,2018-12-02,2019-08-31,tri1_start-tri2_end,1,1,0,0,A
+PREG_01,P00000001,2018-12-02,2019-08-31,tri2_start-tri3_end,1,1,0,0,A
+PREG_02,P00000002,2018-10-30,2019-01-31,preg_start-tri1_end,1,0,0,0,A          
+PREG_02,P00000002,2018-10-30,2019-01-31,tri2_start-tri3_end,1,0,0,0,A          
+PREG_03,P00000003,2016-08-18,2017-04-26,preg_start-tri1_end,1,0,0,0,B
+PREG_03,P00000003,2016-08-18,2017-04-26,tri1_start-tri2_end,1,0,0,0,B
+PREG_03,P00000003,2016-08-18,2017-04-26,tri2_start-tri3_end,1,0,0,0,B
+PREG_04,P00000004,2016-10-29,2017-08-11,preg_start-tri1_end,1,0,0,0,B
+PREG_04,P00000004,2016-10-29,2017-08-11,tri1_start-tri2_end,1,0,0,0,B
+PREG_04,P00000004,2016-10-29,2017-08-11,tri2_start-tri3_end,1,0,0,0,B
+PREG_05,P00000004,2018-06-08,2019-02-21,preg_start-tri1_end,1,0,0,0,B
+PREG_05,P00000004,2018-06-08,2019-02-21,tri1_start-tri2_end,1,0,0,0,B
+PREG_05,P00000004,2018-06-08,2019-02-21,tri2_start-tri3_end,1,0,0,1,B
 ```                                                        
 
 ## Other examples
