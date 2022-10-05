@@ -80,7 +80,71 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 - If aggregate is TRUE:
   - The same as before, but the in_population and prev_ variables are aggregated per timeframe and, if specified, per ageband and/or strata
 
-## Example
+## Example 1: yearly point prevalence
+
+In this example, a 4 people enter and exit a dynamic cohort, and their diagnoses of diagnosis of hypertension and cardiovascular disease are observed. We want to compute the prevalence of the two conditions on the 1st January of each study year, the stdy period goes from 1st January of 2019 to 31st December 2022.
+
+- Input: **cohort**
+
+```
+person_id,entry_date,exit_date
+P00000001,2005-07-05,2021-01-25
+P00000002,2018-05-02,2022-12-31
+P00000003,1999-11-01,2019-11-03
+```
+
+- Input: **conditions**
+```
+person_id,cond_date,cond_name
+P00000001,2020-05-03,hypertension
+P00000003,2009-05-13,hypertension
+P00000003,2015-10-25,hypertension
+P00000003,2018-03-17,cardiovascular diseaese
+```
+
+- Command
+
+```
+prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
+                                       Dataset_events = conditions,
+                                       UoO_id = c("person_id"),
+                                       Type_prevalence = "point",
+                                       Increment_period = "year",
+                                       Start_study_time = "20190101",
+                                       End_study_time = "20221231",
+                                       Start_date = "entry_date",
+                                       End_date = "exit_date",
+                                       Name_condition = "cond_name",
+                                       Date_dondition = "cond_date",
+                                       Conditions = c("hypertension","cardiovascular disease"),
+                                       Aggregate = FALSE
+                                       )
+
+```
+
+- The individual-level output is as follows. Note that: 
+    - P00000001 exits the cohort before 2022 starts, so they are not in the population in the last year, and as a consequence also their prevalence of hypertension is 0 (even though they had started being prevalent for this condition in 2021). 
+    - P00000002 is in the population during all the 4 years but has no diagnosis, so their prevalence variables are always 0
+    - P00000003 is in the population during for the first 3 years, has multiple diagnoses of hypertension before that date so is prevalent for hypertension during the 3 years, and the third year is also prevalent for cardiovascular disease
+
+```
+person_id,entry_date,exit_date,timeframe,in_population,prev_hypertension,prev_cardiovasculardisease
+P00000001,2005-07-05,2021-01-25,"20190101",1,0,0
+P00000001,2005-07-05,2021-01-25,"20200101",1,0,0
+P00000001,2005-07-05,2021-01-25,"20210101",1,1,0
+P00000001,2005-07-05,2021-01-25,"20220101",0,0,0
+P00000002,2018-05-02,2022-12-31,"20190101",1,0,0
+P00000002,2018-05-02,2022-12-31,"20200101",1,0,0
+P00000002,2018-05-02,2022-12-31,"20210101",1,0,0
+P00000002,2018-05-02,2022-12-31,"20220101",1,0,0
+P00000003,1999-11-01,2019-11-03,"20190101",1,1,1
+P00000003,1999-11-01,2019-11-03,"20200101",0,0,0
+P00000003,1999-11-01,2019-11-03,"20210101",0,0,0
+P00000003,1999-11-01,2019-11-03,"20220101",0,0,0
+
+```
+
+## Example 2
 
 In this example, 5 persons are recorded with start and end of pregnancies, and a list of their condition is recorded in another file. Person P00000004 has two pregnancies. Each person is observed only during pregnancy, and point prevalence of the conditions are observed at the start and end of their pregnancies. There are three conditions of interest: epilepsia, depression, and asthma.
 
@@ -124,7 +188,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
 
 ```
 
-- The individual-level output is as follows, note that P000004 changes prevalence of asthma between the two pregnancies, and that P000002 is never obsrved as prevalent with her depression because the condition is recorded after her pregnancy has ended.
+- The individual-level output is as follows, note that P000004 changes prevalence of asthma between the two pregnancies, and that P000002 is never observed as prevalent with her depression because the condition is recorded after her pregnancy has ended.
 
 ```
 preg_id,person_id,timeframe,age_at_preg_start,in_population,prev_epilepsia,prev_depression_prev_asthma
@@ -140,7 +204,7 @@ PREG_05,P00000004,preg_start,28,1,0,0,1
 PREG_05,P00000004,preg_end,28,1,0,0,1
 PREG_06,P00000005,preg_start,32,1,0,0,0
 PREG_06,P00000005,preg_start,32,1,0,0,0
-```                                                        ```
+```                                                        
 
 ## Other examples
 
