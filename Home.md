@@ -82,7 +82,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
 
 ## Example 1: yearly point prevalence
 
-In this example, a 4 people enter and exit a dynamic cohort, and their diagnoses of diagnosis of hypertension and cardiovascular disease are observed. We want to compute the prevalence of the two conditions on the 1st January of each study year, the stdy period goes from 1st January of 2019 to 31st December 2022.
+In this example, a 4 people enter and exit a dynamic cohort, and their diagnoses of diagnosis of hypertension and cardiovascular disease are observed. We want to compute the prevalence of the two conditions on the 1st January of each study year, the stdy period goes from 1st January of 2019 to 31st December 2022. The example is available as a program [here](https://github.com/IMI-ConcePTION/CountPrevalence/tree/main/examples/example_01).
 
 - Input: **cohort**
 
@@ -125,7 +125,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
 - The individual-level output is as follows. Note that: 
     - P00000001 exits the cohort before 2022 starts, so they are not in the population in the last year, and as a consequence also their prevalence of hypertension is 0 (even though they had started being prevalent for this condition in 2021). 
     - P00000002 is in the population during all the 4 years but has no diagnosis, so their prevalence variables are always 0
-    - P00000003 is in the population during for the first 3 years, has multiple diagnoses of hypertension before that date so is prevalent for hypertension during the 3 years, and the third year is also prevalent for cardiovascular disease
+    - P00000003 is in the population during the first 3 years, has multiple diagnoses of hypertension before that date so is prevalent for hypertension throughout that period, and the third year is also prevalent for cardiovascular disease. On before 1st January 2022  P00000003 exits the cohort therefore all the variables are 0.
 
 ```
 person_id,entry_date,exit_date,timeframe,in_population,prev_hypertension,prev_cardiovasculardisease
