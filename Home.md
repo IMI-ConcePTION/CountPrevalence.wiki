@@ -145,9 +145,9 @@ P00000003,1999-11-01,2019-11-03,20220101,0,0,0
 
 ```
 
-## Example 2
+## Example 2: prevalence of use during pregnancy trimesters
 
-In this example, 5 pregnancies are recorded with start and end of pregnancy and of each pregnancy trimester. The second pregnancy PREG_02, ends during the second trimester. Two pregnancies, PREG_04 and PREG_05, are associated with the same person, P00000004. A categorical variable (region of residence at start of pregnancy) is recorded as well. A list of medicine dispensings is recorded in another file, associated with the same personal identifier. Each pregnancy is observed only from start to end, and prevalence of use of three medicines (antiepileptics, antidepressants, and antiasthma) are observed during each trimester.
+In this example, 5 pregnancies are recorded with start and end of pregnancy and of each pregnancy trimester. The second pregnancy PREG_02, ends during the second trimester. Two pregnancies, PREG_04 and PREG_05, are associated with the same person, P00000004. A categorical variable (region of residence at start of pregnancy) is recorded as well. A list of medicine dispensings is recorded in another file, associated with the same personal identifier. Each pregnancy is observed only from start to end, and prevalence of use of three medicines (antiepileptics, antidepressants, and antiasthma) are observed during each trimester. This example is available as a program [here](https://github.com/IMI-ConcePTION/CountPrevalence/tree/main/examples/example_02).
 
 - Input: **cohort**
 
