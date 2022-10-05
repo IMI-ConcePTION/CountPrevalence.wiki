@@ -125,7 +125,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
 - The individual-level output is as follows. Note that: 
     - P00000001 exits the cohort before 2022 starts, so they are not in the population in the last year, and as a consequence also their prevalence of hypertension is 0 (even though they had started being prevalent for this condition in 2021). 
     - P00000002 is in the population during all the 4 years but has no diagnosis, so their prevalence variables are always 0
-    - P00000003 is in the population during the first 3 years, has multiple diagnoses of hypertension before that date so is prevalent for hypertension throughout that period, and the third year is also prevalent for cardiovascular disease. On before 1st January 2022  P00000003 exits the cohort therefore all the variables are 0.
+    - P00000003 is in the population during the first 3 years, has multiple diagnoses of hypertension before that date so is prevalent for hypertension throughout that period, and on the third year is also prevalent for cardiovascular disease. Before 1st January 2022 P00000003 exits the cohort therefore all the variables for that point in time are 0.
 
 ```
 person_id,entry_date,exit_date,timeframe,in_population,prev_hyprtension,prev_cardiovasculardisease
