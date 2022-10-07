@@ -5,7 +5,7 @@
 CountPrevalence is meant to be used in studies where point and/or period prevalence of one or more conditions, or prevalence of use of a medicinal product, need to be computed in multiple points or spans of times (years, or months, ...), possibly across strata of categorical variables such as age band and/or sex. 
 
 ## Purpose
-CountPrevalence takes as input a dataset where a cohort of persons (or other units of observations, UoO) is recorded with covariates. Covariates my be time-dependent, and in this case multiple records per UoO are included, each with disjoint observation windows. The function associates to each point or period of time in study the number of UoOs observed (denominator) and the number of prevalent UoOs (numerator), possibly across the strata of the covariates. Point and period prevalence are intended to refer to a condition, which may either be chronic or have a start and end date; prevalence of use is the proportion of the population who uses a medicinal product during a span of time, and this may refer either to the date when the use start, or to the whole  duration of use of the product.
+CountPrevalence takes as input a dataset where a cohort of persons (or other units of observations, UoO) is recorded with covariates. Covariates my be time-dependent, and in this case multiple records per UoO are included, each with disjoint observation windows. The function associates to each point or period of time in study the number of UoOs observed (denominator) and the number of prevalent UoOs (numerator), possibly across the strata of the covariates. Point and period prevalence are intended to refer to a condition, which may either be chronic or have a start and end date; prevalence of use is the proportion of the population who uses a medicinal product during a span of time, and this may refer either to the date when the use starts, or to the whole duration of use of the product.
 
 ## Input
 
@@ -192,7 +192,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
 ```
 
 - The individual-level output is as follows. Note that 
-   - P000001 has was dispensed both with antiepileptic and antidepressant medications during the first trimester, and antiepileptic during the second and third
+   - P000001 was dispensed both with antiepileptic and antidepressant medications during the first trimester, and antiepileptic during the second and third
    - P000002 has no non-zero prevalence of use variable, because her dispensing fo antidepressant took place after the end of her pregnancy
    - one of the medications of P000004is an analgesic that is not among the studies drugs, so the record is ignored 
 ```
@@ -212,6 +212,65 @@ PREG_05,P00000004,2018-06-08,2019-02-21,preg_start-tri1_end,1,0,0,0,B
 PREG_05,P00000004,2018-06-08,2019-02-21,tri1_start-tri2_end,1,0,0,0,B
 PREG_05,P00000004,2018-06-08,2019-02-21,tri2_start-tri3_end,1,0,0,1,B
 ```                                                        
+
+## Example 3: period prevalence
+
+In this example, one person born at the beginning of 1978 enters a cohort end of 2008 and exits in early 2016. In early 2011 P000001 is recorded with a diagnosis of multiple sclerosis. The yearly period prevalence of the condition must be computed between 2005 and 2019, stratified per 5-years agebands. This example is available as a program [here](https://github.com/IMI-ConcePTION/CountPrevalence/tree/main/examples/example_03).
+
+- Input: **cohort**
+
+```
+person_id,entry_date,exit_date,birth_date
+P000001,2008-11-30,2016-06-30,1978-02-01
+```
+
+- Input: **conditions**
+
+```
+person_id,cond_date,cond_name
+P00000001,2011-01-22,multiple sclerosis
+```
+
+- Command
+
+```
+prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
+                                       Dataset_events = conditions,
+                                       UoO_id = c("person_id"),
+                                       Type_prevalence = "period",
+                                       Increment_period = "year",
+                                       Start_study_time = "20050101",
+                                       End_study_time = "20191231",
+                                       Start_date = "entry_date",
+                                       End_date = "exit_date",
+                                       Birth_date = "birth_date",
+                                       Age_bands = c(15, 20, 25, 30, 35, 40, 45),
+                                       include_remaning_ages = FALSE,
+                                       Name_condition = "cond_name",
+                                       Date_dondition = "cond_date",
+                                       Conditions = c("multiple sclerosis"),
+                                       Aggregate = FALSE
+                                       )
+
+```
+- The individual-level output is as follows. Note that 
+   - P000001 contributes to the period 20180101-2011231, even though they participated in the cohort just for few days in the period
+   - P000001 contributes to the period 20130101-2013231 twice, once in the age band 20-24 and once in the age band 25-29
+   - P000001 is prevalent starting from the period 20110101-20111231, even though during hat specific period they were free from the diagnosis for a while 
+ 
+```
+person_id,entry_date,exit_date,timeframe,ageband,in_population,prev_period_multiplesclerosis
+P000001,2008-11-30,2016-06-30,20080101-20081231,20-24,1,0
+P000001,2008-11-30,2016-06-30,20090101-20091231,20-24,1,0
+P000001,2008-11-30,2016-06-30,20100101-20101231,20-24,1,0
+P000001,2008-11-30,2016-06-30,20110101-20111231,20-24,1,1
+P000001,2008-11-30,2016-06-30,20120101-20121231,20-24,1,1
+P000001,2008-11-30,2016-06-30,20130101-20131231,20-24,1,1
+P000001,2008-11-30,2016-06-30,20130101-20131231,25-29,1,1
+P000001,2008-11-30,2016-06-30,20140101-20141231,25-29,1,1
+P000001,2008-11-30,2016-06-30,20150101-20151231,25-29,1,1
+P000001,2008-11-30,2016-06-30,20160101-20161231,25-29,1,1
+```
 
 ## Other examples
 
