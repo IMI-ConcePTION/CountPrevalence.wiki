@@ -115,7 +115,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
                                        Start_date = "entry_date",
                                        End_date = "exit_date",
                                        Name_condition = "cond_name",
-                                       Date_dondition = "cond_date",
+                                       Date_condition = "cond_date",
                                        Conditions = c("hypertension","cardiovascular disease"),
                                        Aggregate = FALSE
                                        )
@@ -176,17 +176,21 @@ P00000004,2019-01-25,analgesic
 
 ```
 prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
-                                       Dataset_events = conditions,
-                                       UoO_id = c("PREG_ID"),
+                                       Dataset_events = medicines,
+                                       UoO_id = c("preg_id"),
                                        key = c("person_id"),
                                        Type_prevalence = "of use",
-                                       Periods_of_time = list(list(preg_start,tri1_end),list(tri2_start,tri2_end),list(tri3_start,tri3_end)),
+                                       Periods_of_time = Periods_of_time = list(
+                                                                                list("preg_start","tri1_end"),
+                                                                                list("tri2_start","tri2_end"),
+                                                                                list("tri3_start","tri3_end")
+                                                                                ),
                                        Start_date = "preg_start",
                                        End_date = "preg_end",
                                        Start_study_time = "20100101",
                                        End_study_time = "20211231",
                                        Name_condition = "type_of_medicine",
-                                       Date_dondition = "date_dispensing",
+                                       Date_condition = "date_dispensing",
                                        Conditions = c("antiepileptic","antidepressant","antiasthma"),
                                        strata = c("region_at_pregnancy_start"),
                                        Aggregate = FALSE
@@ -249,7 +253,7 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
                                        Age_bands = c(15, 20, 25, 30, 35, 40, 45),
                                        include_remaning_ages = FALSE,
                                        Name_condition = "cond_name",
-                                       Date_dondition = "cond_date",
+                                       Date_condition = "cond_date",
                                        Conditions = c("multiple sclerosis"),
                                        Aggregate = FALSE
                                        )
