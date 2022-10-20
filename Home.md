@@ -48,8 +48,8 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **Date_end_condition (str, optional)**: date of end of the condition, or of duration of a drug exposure;
   - **Other parameters**: 
     - **Conditions (list of strings)**: list of label names, each associated to a condition whose prevalence must be calculated (they must be values of the variable -Name_condition-); 
-    - **Start_study_time (date)**: date when the study starts; 
-    - **End_study_time (date)**: date when the study ends;
+    - **Start_study_time (date, format string yyyymmdd)**: date when the study starts (it is a fixed parameter); 
+    - **End_study_time (date, format string yyyymmdd)**: date when the study ends for the unit of observation (it is a fixed parameter);
     - **Age_bands (list of integers)**: (optional, but required if birth_date is specified) list of integers representing the left limit of age bands: eg c(0,20,40,80) means 0-19, 20-29,40-79,80+ (the last is missing if include_remaning_ages=FALSE)
     - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
     - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
@@ -183,6 +183,8 @@ prevalent_individual = CountPrevalence(Dataset_cohort = cohort,
                                        Periods_of_time = list(list(preg_start,tri1_end),list(tri2_start,tri2_end),list(tri3_start,tri3_end)),
                                        Start_date = "preg_start",
                                        End_date = "preg_end",
+                                       Start_study_time = "20100101",
+                                       End_study_time = "20211231",
                                        Name_condition = "type_of_medicine",
                                        Date_dondition = "date_dispensing",
                                        Conditions = c("antiepileptic","antidepressant","antiasthma"),
