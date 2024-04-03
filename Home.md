@@ -54,7 +54,7 @@ CountPrevalence takes as input a dataset where a cohort of persons (or other uni
     - **Unit_of_age (list of strings ’days’, ‘months’ ,’years’)**: (optional) list of as many strings as the agebands list. It specifies whether the corresponding ageband is expressed in days, months, or years. If this parameter is not specified, ‘years’ is assumed for all agebands
     - **include_remaning_ages (bool)**: (optional) default TRUE: if TRUE, an additional ageband is created, containing all ages after the last one 
     - **Aggregate (bool)**: (optional) default FALSE: if TRUE, the prevalence of all events are aggregated per timeframe and, if specified, by Age_bands and/or Strata
-- **drop_not_in_population (bool)**: (optional) default FALSE: to be used only if Aggregate == FALSE: if drop_not_in_population  == TRUE, records are removed from the output if the UoO is not in the population, (i.e, if in_population == 0)
+    - **drop_not_in_population (bool)**: (optional) default FALSE: to be used only if Aggregate == FALSE: if drop_not_in_population  == TRUE, records are removed from the output if the UoO is not in the population, (i.e, if in_population == 0)
 
 ##	Action
 - Remove records of dataset that don’t overlap the window between Start_study_time and End_study_time
